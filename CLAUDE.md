@@ -741,3 +741,13 @@ Applies to every video from now on, with no reminder needed.
    - **Opening:** every video starts from a soft blur that resolves into the sharp image ("from blur into reality", about 1 s).
    - **Ending:** every video ends by dissolving back into a soft blur with a light warm veil (about 1.5 s) after the final CTA has been readable.
 8. **QC:** before export, check stills of every scene specifically for text-over-face, text outside the safe area and hidden products, and fix them before rendering.
+
+---
+
+## 50. PERMANENT RULE — Retention hooks, varied CTAs, real footage first (owner feedback, Dec 2026)
+
+1. **Hook at the start AND at the end of every video.** Open with an honest open loop that makes viewers stay ("There's one tiny place on your feet almost nobody touches. Stay, and I'll show you where."), pay it off later in the video, and end with a loop hook that invites a rewatch ("Watch it once more to see where my fingers go."). When possible, make the last shot match the first shot so the Reel replays seamlessly. Never promise something the video doesn't deliver.
+2. **No more automatic "DM me" endings.** Change the CTA and the hook wording for every video and log them in `content/library.md` (e.g. save this · share with a friend who… · watch again · follow for part 2 · comment a word · tag someone · DM only when booking is the goal). One CTA per video (§39.9).
+3. **No automatic medical disclaimer** ("check with your doctor") on gentle, natural reflexology content, unless the owner asks or the content addresses a medical condition. Keep wording responsible anyway (§5, §6): no cures, no detox, no guarantees.
+4. **Real footage first.** When the owner supplies real technique footage (e.g. her fingers working between the toes), it is the hero of the video: give it the longest screen time and the payoff moment. AI stills only support it.
+5. **More effects, still elegant:** spotlight teasers, speed ramps, freeze-frames with glowing points and ring pulses, focus pulls, light sweeps over footage, kinetic word punches, particles and grain — always readable and never covering faces, hands at work or feet (§49).
