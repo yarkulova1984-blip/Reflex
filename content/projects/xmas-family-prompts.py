@@ -4,7 +4,7 @@ Photorealistic, vertical 9:16 (1080 × 1920). It must look like a real moment fr
 CHARS = """CHARACTERS (paste once; attach the real photos):
 ZARINA — the woman in the attached photos (selfies with her husband). Keep her exact face, age, smile, skin tone, eyebrows and body proportions; do not make her younger or more glamorous. Dark brown hair just past the shoulders with soft straight bangs, warm brown eyes, small silver earrings.
 HUSBAND — the man in the same attached photos. Keep his exact face and age: short dark-brown hair, light eyes, slim face, calm half-smile.
-SON — the boy in the attached photo of the son (keep his face and age exactly).
+SON (NAZAR) — the young man in the attached photos of the son, 20 years old. Keep his exact face and age: short straight black hair with a fringe, dark-brown eyes, black rectangular glasses, slim athletic build. Dress him in plain festive clothes (a dark-green or burgundy knit sweater), never the logo T-shirt: no text or logos on any clothing.
 BRIAN — the family's small white fluffy dog (Maltese type) from the attached dog photo: long white fur, dark eyes, black nose, a little topknot on the head."""
 FRAMES = [
  ("01 · Winnipeg waits for Christmas", "Night view over Winnipeg in falling snow: the Esplanade Riel bridge glowing, the river curving through the city, warm amber street lights, snowy trees with Christmas lights, a calm dark sky in the upper half. Quiet, magical, real."),
@@ -18,9 +18,9 @@ FRAMES = [
  ("09 · Lighting the candles", "ZARINA in her emerald dress leans over a beautifully set Christmas dinner table and lights tall candles with a long match; the flame lights her face. Shrimp salad, plates, glasses, pine branches on the table. Warm, intimate."),
  ("10 · His gift", "By the Christmas tree the HUSBAND holds out a small open jewellery box (plain dark box, no logo); ZARINA covers her mouth with one hand, eyes shining with surprise. Inside the box: a round medallion pendant, gold with a silver Capricorn sea-goat and tiny sparkling stars. Real emotion."),
  ("11 · The pendant", "Close-up from behind: the HUSBAND's hands fasten a thin gold chain at the back of ZARINA's neck; in front, the round gold-and-silver Capricorn medallion rests on her collarbone. Soft candlelight. Hands anatomically correct."),
- ("12 · Hug for my son", "ZARINA kneels by the tree and hugs her SON tightly, eyes closed, smiling; he holds a big gift box wrapped in red paper with a gold ribbon. Tree lights, warm living room."),
- ("13 · Opening the gift", "The SON tears the wrapping paper off the box, laughing with excitement; ZARINA and her HUSBAND watch from the sofa, smiling; BRIAN sniffs the paper on the floor. Candid moment."),
- ("14 · Champagne at the table", "ZARINA, her HUSBAND and their SON at the candle-lit Christmas dinner table; the adults clink champagne glasses, the son raises a glass of juice, everyone laughing. Warm candlelight, tree in the background."),
+ ("12 · Hug for my son", "By the tree ZARINA hugs her grown-up SON (20) tightly, eyes closed, smiling; he is taller than her and hugs her back, holding a gift box wrapped in red paper with a gold ribbon behind her back. Tree lights, warm living room."),
+ ("13 · Opening the gift", "The SON (20) sits on the sofa arm and tears the red wrapping paper off his gift box, grinning; ZARINA and her HUSBAND watch, smiling; BRIAN sniffs the paper on the floor. Candid moment."),
+ ("14 · Champagne at the table", "ZARINA, her HUSBAND and their SON at the candle-lit Christmas dinner table; all three clink champagne glasses, everyone laughing. Warm candlelight, tree in the background."),
  ("15 · Kiss for Brian", "ZARINA in her emerald dress holds BRIAN close and kisses the top of his fluffy white head; he closes his eyes happily. Tree lights in soft bokeh behind. Tender, funny."),
  ("16 · The Forks rink", "Night at The Forks in Winnipeg: ZARINA and her HUSBAND in winter coats, hats and scarves skate hand in hand on an outdoor rink under string lights, snow falling, The Forks Market building glowing behind. Both smiling."),
  ("17 · The fall", "On the rink ZARINA has just fallen and sits on the ice laughing, her hat slightly crooked, snow on her mittens; skates and other skaters blurred around her. Funny, real."),
