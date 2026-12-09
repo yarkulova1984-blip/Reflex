@@ -27,7 +27,7 @@ from oct16_amt_thanksgiving import Text, ease_in_out, ease_out, letters, line, p
 ROOT = base.ROOT
 FONTS = base.FONTS
 FD = os.path.join(ROOT, "brand", "photos", "xmas-family", "frames")
-PORTRAIT = os.path.join(ROOT, "brand", "photos", "rld-intro", "stills", "p01.png")
+PORTRAIT = os.path.join(ROOT, "brand", "photos", "xmas-family", "frames", "22-mirror-portrait.png")   # owner's choice for the end card
 SCR = "/tmp/claude-0/-home-user-Reflex/f74b54ed-c929-5941-94f0-7201420216f3/scratchpad/xf_frames"
 OUT_DIR = base.OUT_DIR
 NAME = "2026-12-christmas-family-greeting"
@@ -58,7 +58,7 @@ SHOTS = [
     ("selfie", "img", "18-selfie.png", 2.4, (0.38, 0.50, 1.00, 0.50, 0.50, 1.00), True),
     ("walk", "img", "19-walk.png", 2.4, (0.42, 0.50, 1.00, 0.56, 0.50, 1.00), True),
     ("window", "fitclip", "21-window.mp4", 3.2, None, True),
-    ("portrait", "img", None, 8.8, (0.45, 0.35, 1.00, 0.45, 0.33, 1.06), False),
+    ("portrait", "img", None, 8.8, (0.66, 0.40, 1.00, 0.65, 0.38, 1.03), False),
 ]
 STARTS = [float(x) for x in np.cumsum([0] + [s[3] for s in SHOTS])[:-1]]
 DURATION = float(sum(s[3] for s in SHOTS))
@@ -244,21 +244,21 @@ def frame_at(t, A):
     s = T0("portrait")
     if t >= s:
         a = ease_out(prog(t, s + 0.2, 0.6))
-        wash(f, 1080, 1260, NIGHT, 0.0, 0.62 * a)
-        wash(f, 1260, H, NIGHT, 0.62 * a, 0.7 * a)
+        wash(f, 1180, 1340, NIGHT, 0.0, 0.62 * a)
+        wash(f, 1340, H, NIGHT, 0.62 * a, 0.7 * a)
         b1, b2, b3 = s + 0.4, s + 3.0, s + 5.4
         a1 = 1 - ease_in_out(prog(t, b2 - 0.35, 0.35))
         a2 = ease_out(prog(t, b2, 0.4)) * (1 - ease_in_out(prog(t, b3 - 0.35, 0.35)))
-        wipe(f, A["dear"], cx - A["dear"].adv / 2, 1380, prog(t, b1, 0.9), a * a1)
-        rise(f, A["w1"], cx - A["w1"].adv / 2, 1490, prog(t, b1 + 0.8, 0.7), a * a1)
-        sharp_in(f, A["w2"], cx - A["w2"].adv / 2, 1390, prog(t, b2, 0.6), a * a2, blur=10)
+        wipe(f, A["dear"], cx - A["dear"].adv / 2, 1420, prog(t, b1, 0.9), a * a1)
+        rise(f, A["w1"], cx - A["w1"].adv / 2, 1525, prog(t, b1 + 0.8, 0.7), a * a1)
+        sharp_in(f, A["w2"], cx - A["w2"].adv / 2, 1425, prog(t, b2, 0.6), a * a2, blur=10)
         p = prog(t, b2 + 0.6, 0.9)
         if p > 0:
-            put_shine(f, A["w3"], cx - A["w3"].adv / 2, 1500 + 10 * (1 - ease_out(p)), a * a2 * ease_out(p), prog(t, b2 + 1.1, 1.2))
-        wipe(f, A["love"], cx - A["love"].adv / 2, 1340, prog(t, b3, 0.9), a)
-        sharp_in(f, A["zr"], cx - A["zr"].adv / 2, 1460, prog(t, b3 + 0.7, 0.7), a, blur=10)
-        line(f, cx, 1492, 360 * ease_in_out(prog(t, b3 + 1.1, 0.7)), GOLD_LINE, 0.85, thick=2)
-        letters(f, A["ther"], cx - A["ther"].adv / 2, 1550, b3 + 1.3, t, a, step=0.02)
+            put_shine(f, A["w3"], cx - A["w3"].adv / 2, 1530 + 10 * (1 - ease_out(p)), a * a2 * ease_out(p), prog(t, b2 + 1.1, 1.2))
+        wipe(f, A["love"], cx - A["love"].adv / 2, 1395, prog(t, b3, 0.9), a)
+        sharp_in(f, A["zr"], cx - A["zr"].adv / 2, 1495, prog(t, b3 + 0.7, 0.7), a, blur=10)
+        line(f, cx, 1520, 360 * ease_in_out(prog(t, b3 + 1.1, 0.7)), GOLD_LINE, 0.85, thick=2)
+        letters(f, A["ther"], cx - A["ther"].adv / 2, 1572, b3 + 1.3, t, a, step=0.02)
     # from blur into reality; back into a soft warm blur
     bi = 1 - ease_out(prog(t, 0.0, 1.1))
     bo = ease_in_out(prog(t, DURATION - 1.4, 1.4))
