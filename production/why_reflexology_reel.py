@@ -215,8 +215,8 @@ def build():
     A["quote"] = T("“the most relaxed I've felt", gd(64), IVORY)
     A["quote2"] = T("in a long time”", gd(64), IVORY)
     A["quote3"] = T("— WHAT MANY CLIENTS TELL ME", fg(28, 600), IVORY, tracking=6)
-    A["mm"] = T("MASSAGE  →  muscles", gd(72), IVORY)
-    A["rc"] = T("REFLEXOLOGY  →  calm", gd(72), "champ")
+    A["mm"] = T("MASSAGE for muscles", gd(72), IVORY)
+    A["rc"] = T("REFLEXOLOGY for calm", gd(72), "champ")
     A["next"] = T("What should I tell you next?", gd(70), IVORY)
     A["cmt"] = T("Ask me in the comments", ms(118), "champ")
     A["sig"] = T("ZARINA, RCRT  ·  WINNIPEG", fg(28, 600), IVORY, tracking=6)
@@ -340,8 +340,8 @@ def frame_at(t, A):
     if s <= t < e + 0.05:
         a = fade(t, s, e)
         low(f, a, 1150)
-        slide(f, A["mm"], cx - A["mm"].adv / 2, 1420, prog(t, at("massage", 41.0) - 0.15, 0.5), a, dx=-90)
-        slide(f, A["rc"], cx - A["rc"].adv / 2, 1530, prog(t, at("reflexology", 42.8) - 0.15, 0.5), a, dx=90)
+        slide(f, A["mm"], cx - A["mm"].adv / 2, 1460, prog(t, at("massage", 41.0) - 0.15, 0.5), a, dx=-90)
+        slide(f, A["rc"], cx - A["rc"].adv / 2, 1560, prog(t, at("reflexology", 42.8) - 0.15, 0.5), a, dx=90)
     s = span("c07")[0]
     if t >= s:
         a = ease_out(prog(t, s, 0.4))
