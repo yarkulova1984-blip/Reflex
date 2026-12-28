@@ -45,6 +45,7 @@ Running record of produced content (CLAUDE.md §39.16). Add one row per piece; u
 | Dec 28 & Jan 1 | **Advanced Massage Therapy** — Mon Dec 28 full day · Fri Jan 1 day off ("Ornaments on Wood") | Reel, 24 s | — (none given) | Holiday schedule | "Holiday schedule — one more day to relax" | Owner's ornaments photo, glitter twinkle, sway | Gilda Display + Urbanist + Pinyon Script | DM to book | Holiday hours | Delivered | content/videos |
 | Dec 29–Jan 2 | **The Pure Escape** — Tue 29 · Wed 30 · Sat Jan 2 ("Crystal Snowflakes") | Reel, 33 s | Dec 17 service list (4) | Booking + New Year | "New Year, new you — book your first reset of 2027" | Owner's crystal snowflakes photo, facet sparkle | Bodoni Moda + Manrope + Ephesis · stacked hero times | DM to book | New Year availability | Delivered | content/videos |
 | Dec 29, 2026 | **The Pure Escape** — Tue Dec 29, 12:45 & 2:00 p.m. ("A Little Magic") | Reel, 25 s | Ultimate Escape Package · Spanish Massage | Booking | "A little magic for your Tuesday" | Owner's animated golden-butterflies clip + hover loop, rising glitter | Italiana + Figtree + Great Vibes | DM to book | Last-minute availability | Delivered | content/videos |
+| Dec 30, 2026 | **The Pure Escape** — Wed Dec 30, 11:00 a.m. · 12:45 · 2:00 · 3:15 p.m. ("A Little Sparkle") | Reel, 29 s | Facial + Hand Reflexology with Chanel skincare · Foot Reflexology · Ultimate Escape Package · Spanish Massage | Booking + New Year | "A little sparkle before the New Year" | Owner's animated crystal-ornament clip, star glints, highlight twinkle | Cinzel + Plus Jakarta Sans + Allura · 2×2 time grid | DM to book | New Year availability | Delivered | content/videos |
 
 ## Music log (§46 — never repeat; check before composing)
 
@@ -84,6 +85,7 @@ Running record of produced content (CLAUDE.md §39.16). Add one row per piece; u
 | Dec 2026 | AMT Dec 28 / Jan 1 | G major: Gmaj7 · Em9 · Cmaj7 · D6 | **90 BPM** | music-box lead, warm pad | soft kick + shaker · glass pings on reveals |
 | Dec 2026 | PE Dec 29–Jan 2 | A major: Amaj9 · F#m7 · Dmaj7 · E6 | **108 BPM** | celesta lead, pizzicato-like plucks, glass-harmonica pad | soft claps on 2 & 4 · celesta pings per time |
 | Dec 2026 | PE Tue Dec 29 "A Little Magic" | E major: Emaj9 · C#m7 · Amaj7 · B(add4) | **96 BPM** | harp-like arpeggios, glass-harmonica pad | soft shaker · sparkle chimes on reveals |
+| Dec 2026 | PE Wed Dec 30 "A Little Sparkle" | D major: Dmaj9 · Bm7 · Gmaj7 · A6 | **84 BPM** | celesta + music-box duet, soft string pad | sleigh-like shimmer · bell accents on time reveals |
 
 _Note: everything up to Oct 10 was a rubato ambient pad. From Oct 16 every piece needs a different tempo, lead instrument, rhythm and texture. Used so far: rubato pads; 84 BPM electric piano + marimba; 72 BPM felt-piano waltz + strings + rain; 96 BPM kalimba + handpan + snaps; 104 BPM nylon guitar + brushes + vinyl. Next ideas: celesta music box (3/4), lo-fi Rhodes + soft hip-hop beat, harp + cello drone, marimba + bossa shaker, glass-bowl ambient with heartbeat pulse._
 
