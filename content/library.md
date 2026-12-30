@@ -90,6 +90,7 @@ Running record of produced content (CLAUDE.md §39.16). Add one row per piece; u
 | Dec 2026 | PE Wed Dec 30 "A Little Sparkle" | D major: Dmaj9 · Bm7 · Gmaj7 · A6 | **84 BPM** | celesta + music-box duet, soft string pad | sleigh-like shimmer · bell accents on time reveals |
 | Dec 2026 | PE "Last Slots of 2026" | C major: Cmaj7 · Am7 · F(add9) · G | **60 BPM clock pulse** | felt piano, cello pad, celesta | tick-tock woodblocks synced to seconds hand · riser → low boom + 3 bell strikes at midnight |
 | Jan 2027 | Happy New Year · Days Off | F# major: F#maj7 · D#m7 · Bmaj7 · C#7sus | **126 BPM waltz (3/4)** | harp-like plucks, celesta, soft pad | sparkler-crackle texture · glass clinks on reveals |
+| Jan 2027 | Happy New Year · Days Off — chimes version (24 s) | E major | **ticking clock → 12 bell strikes → 132 BPM waltz** | synthesized quarter-chime phrase (traditional Westminster pattern) + great bell, then plucks, celesta | tick-tock intro · riser + low boom on the 12th strike · glass clinks · sleigh shimmer |
 
 _Note: everything up to Oct 10 was a rubato ambient pad. From Oct 16 every piece needs a different tempo, lead instrument, rhythm and texture. Used so far: rubato pads; 84 BPM electric piano + marimba; 72 BPM felt-piano waltz + strings + rain; 96 BPM kalimba + handpan + snaps; 104 BPM nylon guitar + brushes + vinyl. Next ideas: celesta music box (3/4), lo-fi Rhodes + soft hip-hop beat, harp + cello drone, marimba + bossa shaker, glass-bowl ambient with heartbeat pulse._
 

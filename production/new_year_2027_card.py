@@ -21,8 +21,11 @@ from oct15_pe_thu_sat import ks  # noqa: E402
 ROOT = base.ROOT
 SRC = os.path.join(ROOT, "brand", "photos", "new-year-2027", "masquerade.png")
 OUT_DIR = base.OUT_DIR
-NAME = "2027-01-happy-new-year-days-off"
-W, H, FPS, DUR = 1080, 1920, 30, 16.0
+NAME = "2027-01-happy-new-year-days-off-chimes"
+W, H, FPS, DUR = 1080, 1920, 30, 24.0
+STRIKE0, GAP = 3.6, 0.8                 # 12 chime strikes; the 12th = midnight
+MID = STRIKE0 + 11 * GAP
+OFF = MID - 0.8                          # text timeline starts on the 12th strike
 IV, NIGHT, GL = (255, 248, 236), (16, 10, 8), (226, 190, 128)
 base.GOLDS["champ"] = ((255, 238, 200), (228, 188, 118), (162, 118, 54))
 CX = 290                                   # text column centre (dark left side)
@@ -79,6 +82,9 @@ def build():
     A["sp"] = (855 * k, 322 * k)          # sparkler head
     A["sparks"] = [(rng.uniform(-6, DUR), rng.uniform(0, 6.283), rng.uniform(40, 150), rng.uniform(0.25, 0.6), rng.uniform(0.8, 1.8)) for _ in range(700)]
     A["dust"] = [(rng.uniform(40, 560), rng.uniform(0, H), rng.uniform(18, 60), rng.uniform(0, 6.28), rng.uniform(1.4, 3.6)) for _ in range(60)]
+    A["num"] = [T(str(k + 1), bd(300, 600), "champ") for k in range(12)]
+    A["cd"] = base.fit(lambda z: T("COUNTING DOWN TO 2027", js(z, 600), IV, 5), 34, 440)
+    A["burst"] = [(rng.uniform(0, 6.283), rng.uniform(120, 520), rng.uniform(1.6, 4.2), rng.uniform(0, 0.25)) for _ in range(140)]
     A["h1"] = T("Happy", al(230), "champ")
     A["h2"] = base.fit(lambda z: T("New Year!", al(z), "champ"), 230, 440)
     A["w1"] = base.fit(lambda z: T("Wishing you happiness and love.", cgi(z, 600), IV), 48, 430)
@@ -122,7 +128,12 @@ def frame_at(t, A):
     img += A["tw"] * (tw * 80 - 22) * np.array([1.0, 0.86, 0.62], np.float32)
     fl = 1 + 0.10 * math.sin(t * 12.7) * math.sin(t * 6.9) + 0.05 * math.sin(t * 21.3)
     img += A["fl"] * img * (fl - 1) * 1.6
-    img += A["bloom"] * 0.45 * (0.8 + 0.2 * math.sin(t * 1.3))
+    pulse = 0.0
+    for k in range(12):
+        u = t - (STRIKE0 + k * GAP)
+        if 0 <= u < 0.6:
+            pulse += (0.35 if k < 11 else 1.4) * math.exp(-u * 6)
+    img += A["bloom"] * (0.45 * (0.8 + 0.2 * math.sin(t * 1.3)) + pulse)
     # sparkler light on her face / shoulder side
     sx, sy = A["sp"]
     z = 1.0 + 0.06 * ease_in_out(prog(t, 0, DUR))
@@ -149,23 +160,48 @@ def frame_at(t, A):
         yy = (y - spd * t) % H
         a = 0.2 + 0.5 * max(0.0, math.sin(t * 2.2 + ph)) ** 3
         glow(f, x + 10 * math.sin(t * 0.7 + ph), yy, r, a * 0.6)
+    # chime countdown: a gold numeral for each of the 12 strikes
+    for k in range(12):
+        ts = STRIKE0 + k * GAP
+        if ts - 0.05 <= t < ts + GAP + 0.1:
+            u = t - ts
+            nm = A["num"][k]
+            a_ = ease_out(min(1.0, u / 0.15)) * (1 - ease_in_out(prog(u, GAP - 0.25, 0.3))) if k < 11 else ease_out(min(1.0, u / 0.15)) * (1 - ease_in_out(prog(u, 0.55, 0.3)))
+            sc = 1.18 - 0.18 * ease_out(min(1.0, u / 0.35))
+            im = nm.img.resize((max(1, int(nm.w * sc)), max(1, int(nm.h * sc))), Image.LANCZOS)
+            put(f, im, CX - im.width / 2, 860 - nm.asc * sc - (nm.h - nm.asc) * 0 , a_)
+    if t < MID:
+        p_ = ease_out(prog(t, 1.2, 0.8)) * (1 - ease_in_out(prog(t, MID - 0.3, 0.3)))
+        letters(f, A["cd"], CX - A["cd"].adv / 2, 560, 1.3, t, p_, step=0.04)
+    if MID <= t < MID + 2.2:
+        u = t - MID
+        glow(f, CX, 520, 120 + 320 * min(1.0, u * 2.5), 0.5 * math.exp(-u * 1.6), (255, 226, 170))
+        for (ang, dist, r, dl) in A["burst"]:
+            v = u - dl
+            if v <= 0:
+                continue
+            d = dist * ease_out(min(1.0, v / 1.2))
+            al_ = (1 - min(1.0, v / 1.8)) * (0.6 + 0.4 * math.sin(v * 16 + ang * 5))
+            if al_ > 0.04:
+                glow(f, CX + math.cos(ang) * d, 520 + math.sin(ang) * d + 60 * v * v, r, al_)
+    tt = t - OFF
     a = 1.0
-    wipe(f, A["h1"], CX - A["h1"].adv / 2 - 30, 430, prog(t, 0.8, 1.0), a)
-    p = prog(t, 1.6, 1.1)
+    wipe(f, A["h1"], CX - A["h1"].adv / 2 - 30, 430, prog(tt, 0.8, 1.0), a)
+    p = prog(tt, 1.6, 1.1)
     if p > 0:
-        put_shine(f, A["h2"], CX - A["h2"].adv / 2 - 15, 600, a * ease_out(p), prog(t, 2.4, 1.4))
-    rise(f, A["w1"], CX - A["w1"].adv / 2, 735, prog(t, 3.2, 0.7), a)
-    rise(f, A["w2"], CX - A["w2"].adv / 2, 790, prog(t, 3.6, 0.7), a)
-    divider(f, 870, a, prog(t, 4.4, 0.8))
-    letters(f, A["d1"], CX - A["d1"].adv / 2, 960, 5.0, t, a, step=0.035)
-    p = prog(t, 5.9, 0.8)
+        put_shine(f, A["h2"], CX - A["h2"].adv / 2 - 15, 600, a * ease_out(p), prog(tt, 2.4, 1.4))
+    rise(f, A["w1"], CX - A["w1"].adv / 2, 735, prog(tt, 3.2, 0.7), a)
+    rise(f, A["w2"], CX - A["w2"].adv / 2, 790, prog(tt, 3.6, 0.7), a)
+    divider(f, 870, a, prog(tt, 4.4, 0.8))
+    letters(f, A["d1"], CX - A["d1"].adv / 2, 960, 5.0, tt, a, step=0.035)
+    p = prog(tt, 5.9, 0.8)
     if p > 0:
         sharp_in(f, A["d2"], CX - A["d2"].adv / 2, 1075, p, a, scale_from=1.12, blur=14)
-        if t > 6.7:
-            put_shine(f, A["d2"], CX - A["d2"].adv / 2, 1075, a, prog(t, 6.7, 1.2))
-    divider(f, 1140, a, prog(t, 7.2, 0.8))
-    sharp_in(f, A["zr"], CX - A["zr"].adv / 2, 1240, prog(t, 7.8, 0.8), a, blur=10)
-    wipe(f, A["see"], CX - A["see"].adv / 2, 1350, prog(t, 8.8, 1.1), a)
+        if tt > 6.7:
+            put_shine(f, A["d2"], CX - A["d2"].adv / 2, 1075, a, prog(tt, 6.7, 1.2))
+    divider(f, 1140, a, prog(tt, 7.2, 0.8))
+    sharp_in(f, A["zr"], CX - A["zr"].adv / 2, 1240, prog(tt, 7.8, 0.8), a, blur=10)
+    wipe(f, A["see"], CX - A["see"].adv / 2, 1350, prog(tt, 8.8, 1.1), a)
     bi = 1 - ease_out(prog(t, 0.0, 1.0))
     bo = ease_in_out(prog(t, DUR - 1.4, 1.4))
     b = max(bi, bo)
@@ -189,6 +225,8 @@ def _render(i):
 
 
 def synth_audio(path, sr=48000):
+    """Original synthesized New Year chimes: a quarter-chime phrase (traditional Westminster pattern, public
+    domain), 12 deep bell strikes, then a festive E major waltz with celesta, sleigh shimmer and glass clinks."""
     n = int(DUR * sr)
     t = np.arange(n) / sr
     rng = np.random.default_rng(31)
@@ -201,6 +239,14 @@ def synth_audio(path, sr=48000):
         k = min(len(sig), n - i)
         out[i:i + k] += g * sig[:k]
     hz = lambda m_: 440.0 * 2 ** ((m_ - 69) / 12)   # noqa: E731
+
+    def bell(f0, d=5.0, bright=1.0):
+        L = int(d * sr)
+        tt = np.arange(L) / sr
+        parts = [(0.5, 0.55, 0.5), (1.0, 1.0, 0.9), (1.19, 0.45, 1.4), (1.5, 0.35, 1.8), (2.0, 0.5 * bright, 2.2), (2.52, 0.25 * bright, 3.0), (3.0, 0.2 * bright, 3.6)]
+        s_ = sum(a * np.sin(2 * np.pi * f0 * r * tt + r) * np.exp(-tt * dcy) for r, a, dcy in parts)
+        strike = rng.normal(0, 1, L) * np.exp(-tt * 60) * 0.15
+        return (s_ + strike) * np.clip(tt / 0.002, 0, 1)
 
     def cel(f0, d=1.4):
         L = int(d * sr)
@@ -215,34 +261,70 @@ def synth_audio(path, sr=48000):
         L = int(2.2 * sr)
         tt = np.arange(L) / sr
         return sum(np.sin(2 * np.pi * f0 * m * tt) * np.exp(-tt * (2.5 + m)) / m for m in (1, 2.32, 4.25, 6.8))
-    BEAT = 60 / 126
-    BAR = 3 * BEAT
-    # F# major: F#maj7 · D#m7 · Bmaj7 · C#7sus
-    CH = [(42, [54, 58, 61, 65]), (39, [54, 58, 61, 63]), (47, [54, 59, 63, 66]), (49, [54, 56, 61, 66])]
-    MEL = [78, 77, 75, 73, 75, 77, 78, 82, 80, 78, 77, 75]
-    for b in range(int(DUR / BAR) + 1):
-        root, voi = CH[b % 4]
-        t0 = 0.3 + b * BAR
-        L = int((BAR + 0.8) * sr)
+
+    def tick(f0):
+        L = int(0.04 * sr)
         tt = np.arange(L) / sr
-        env = np.clip(tt / 0.6, 0, 1) * np.clip((BAR + 0.8 - tt) / 0.6, 0, 1)
+        return np.sin(2 * np.pi * f0 * tt) * np.exp(-tt * 150) + rng.normal(0, 0.2, L) * np.exp(-tt * 400)
+
+    def shimmer():
+        L = int(0.1 * sr)
+        tt = np.arange(L) / sr
+        return sum(np.sin(2 * np.pi * f_ * tt) for f_ in (5900, 7300, 8600)) * 0.25 * np.exp(-tt * 34)
+
+    # clock ticking under the intro
+    for k in range(int(STRIKE0 / 0.5)):
+        add(0.2 + 0.5 * k, 0.05 * tick(2300 if k % 2 else 1700))
+    # quarter-chime phrase (E major: G#4 F#4 E4 B3 · E4 G#4 F#4 B3)
+    for q, m in enumerate([68, 66, 64, 59, 64, 68, 66, 59]):
+        add(0.3 + 0.36 * q + (0.25 if q >= 4 else 0), 0.08 * bell(hz(m), 3.0, 0.8))
+    # 12 strikes of the great bell (E3)
+    for k in range(12):
+        add(STRIKE0 + k * GAP, (0.16 if k < 11 else 0.22) * bell(hz(52), 6.0 if k == 11 else 3.5, 1.0))
+    # soft pad under the strikes
+    Lp = int((MID - STRIKE0 + 1.0) * sr)
+    tp = np.arange(Lp) / sr
+    envp = np.clip(tp / 1.5, 0, 1) * np.clip((Lp / sr - tp) / 0.8, 0, 1) * (0.3 + 0.7 * tp / (Lp / sr))
+    add(STRIKE0, 0.010 * envp * (pad(hz(52), Lp) + pad(hz(59), Lp) + pad(hz(64), Lp)))
+    # rising shimmer into midnight
+    L = int(2.4 * sr)
+    tt = np.arange(L) / sr
+    X = np.fft.rfft(rng.normal(0, 1, L) * (tt / 2.4) ** 2.2)
+    X *= np.exp(-((np.fft.rfftfreq(L, 1 / sr) - 4000) / 3000) ** 2)
+    add(MID - 2.4, 0.08 * np.fft.irfft(X, L))
+    Lb = int(2.0 * sr)
+    tb = np.arange(Lb) / sr
+    add(MID, 0.35 * np.sin(2 * np.pi * np.cumsum(46 + 40 * np.exp(-tb * 7)) / sr) * np.exp(-tb * 1.8))
+    # festive waltz after midnight — E major: Emaj7 · C#m7 · Amaj7 · B7sus
+    BEAT = 60 / 132
+    BAR = 3 * BEAT
+    CH = [(40, [52, 56, 59, 63]), (37, [52, 56, 59, 61]), (45, [52, 57, 61, 64]), (47, [52, 54, 59, 64])]
+    MEL = [76, 75, 73, 71, 73, 75, 76, 80, 78, 76, 75, 73]
+    for b in range(int((DUR - MID) / BAR) + 1):
+        root, voi = CH[b % 4]
+        t0 = MID + 0.15 + b * BAR
+        Ls = int((BAR + 0.8) * sr)
+        ts = np.arange(Ls) / sr
+        env = np.clip(ts / 0.5, 0, 1) * np.clip((BAR + 0.8 - ts) / 0.6, 0, 1)
         for nn in voi[1:3]:
-            add(t0, 0.012 * env * pad(hz(nn), L))
+            add(t0, 0.012 * env * pad(hz(nn), Ls))
         add(t0, 0.15 * ks(hz(root), 1.8, sr, bright=0.35, decay=0.994, seed=b))
         for j in (1, 2):
             add(t0 + j * BEAT, 0.07 * ks(hz(voi[j + 1]), 1.0, sr, bright=0.6, decay=0.99, seed=b * 5 + j))
-        if b >= 1:
-            for j in range(3):
-                add(t0 + j * BEAT, 0.05 * cel(hz(MEL[(b * 3 + j) % len(MEL)])))
+        for j in range(3):
+            add(t0 + j * BEAT, 0.055 * cel(hz(MEL[(b * 3 + j) % len(MEL)])))
+            add(t0 + j * BEAT, 0.03 * shimmer())
+    for q in range(8):
+        add(MID + 0.1 + 0.09 * q, 0.04 * cel(hz([88, 92, 95, 100, 95, 92, 100, 104][q])))
+    for at_, f0 in ((MID + 0.05, hz(90)), (MID + 0.2, hz(94)), (OFF + 5.9, hz(85)), (OFF + 7.8, hz(90))):
+        add(at_, 0.07 * clink(f0))
     cr = np.zeros(n)
-    idx = rng.choice(n, 2600, replace=False)
-    cr[idx] = rng.normal(0, 1, 2600) * rng.uniform(0.2, 1, 2600)
+    idx = rng.choice(n, 3000, replace=False)
+    cr[idx] = rng.normal(0, 1, 3000) * rng.uniform(0.2, 1, 3000)
     cr = np.convolve(cr, np.exp(-np.arange(int(0.004 * sr)) / (0.0008 * sr)), mode="same")
-    out += 0.05 * cr * np.clip(t / 1.5, 0, 1)
-    for at_, f0 in ((1.6, hz(90)), (1.75, hz(94)), (5.9, hz(85)), (7.8, hz(90))):
-        add(at_, 0.08 * clink(f0))
+    out += 0.035 * cr
     st = np.stack([out, np.roll(out, int(0.011 * sr))], 1)
-    st *= (np.clip((DUR - t) / 1.6, 0, 1) * np.clip(t / 0.3, 0, 1))[:, None]
+    st *= (np.clip((DUR - t) / 1.6, 0, 1) * np.clip(t / 0.2, 0, 1))[:, None]
     st = st / np.max(np.abs(st)) * 10 ** (-1.5 / 20)
     with wave.open(path, "wb") as w:
         w.setnchannels(2)
@@ -255,7 +337,7 @@ def main(mode):
     os.makedirs(os.path.join(OUT_DIR, "qc"), exist_ok=True)
     if mode == "stills":
         A = build()
-        for s in [float(x) for x in sys.argv[2:]] or [2.5, 6.4, 12.0]:
+        for s in [float(x) for x in sys.argv[2:]] or [2.0, 7.0, 12.6, 16.0, 22.0]:
             Image.fromarray(frame_at(s, A)).save(os.path.join(OUT_DIR, "qc", f"ny-{s:05.2f}s.png"))
         return
     tmp = os.path.join(OUT_DIR, f".{NAME}.render.mp4")
@@ -273,7 +355,7 @@ def main(mode):
     os.remove(wav)
     os.replace(tmp, os.path.join(OUT_DIR, f"{NAME}.mp4"))
     A = build()
-    Image.fromarray(frame_at(12.0, A)).save(os.path.join(OUT_DIR, f"{NAME}-card.jpg"), quality=95)
+    Image.fromarray(frame_at(22.0, A)).save(os.path.join(OUT_DIR, f"{NAME}-card.jpg"), quality=95)
     print(NAME, DUR)
 
 
