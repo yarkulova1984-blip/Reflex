@@ -2,7 +2,7 @@
 
 Status: the owner generates the frames → Claude adds English motion typography, a Zara voiceover (§47.8), original music,
 and both logos (AMT on dark, PE on a soft light glow), then renders ~60 s.
-To confirm: the spelling of "Carla Foley" and "Rosario Cesario"; voiceover yes/no.
+Confirmed by the owner: names "Carla Foley" and "Rosario Cesario" are correct; voiceover = Zara (json2video).
 
 ## Style block (paste at the end of every prompt)
 Cinematic, inspiring, grand but elegant. Photorealistic premium editorial photography in a Winnipeg winter: deep navy night
