@@ -28,7 +28,8 @@ WORDS = os.path.join(ROOT, "content", "audio", "2027-new-year-stories-vo.words.j
 LOGO_AMT = os.path.join(ROOT, "brand", "locations", "advanced-massage-therapy-logo.png")
 LOGO_PE = os.path.join(ROOT, "brand", "locations", "the-pure-escape-logo.png")
 OUT_DIR = base.OUT_DIR
-NAME = "2027-01-every-year-is-a-new-story"
+SEPARATE = bool(os.environ.get("SEPARATE"))   # AMT and The Pure Escape greeted in two separate scenes (owner, Dec 30)
+NAME = "2027-01-every-year-is-a-new-story" + ("-separate" if SEPARATE else "")
 W, H, FPS = 1080, 1920, 30
 IV, NIGHT, GL = (255, 248, 236), (10, 12, 24), (226, 190, 128)
 base.GOLDS["champ"] = ((255, 238, 200), (228, 188, 118), (162, 118, 54))
@@ -85,6 +86,10 @@ CAM = [(1.00, 1.08, .52, .48, .40, .40), (1.10, 1.02, .55, .50, .40, .45), (1.00
        (1.00, 1.06, .50, .50, .38, .42), (1.06, 1.00, .50, .48, .45, .40), (1.00, 1.07, .45, .55, .40, .36),
        (1.08, 1.00, .50, .50, .40, .45), (1.00, 1.07, .40, .45, .35, .35), (1.00, 1.05, .50, .50, .55, .50),
        (1.12, 1.00, .55, .50, .40, .45)]
+def logo_split():
+    return (SC[11][0] + SC[11][1]) / 2
+
+
 TR = ["blur", "leak", "zoom", "focus", "leak", "blur", "zoom", "focus", "leak", "blur", "zoom", "gold", "blur"]
 
 
@@ -462,6 +467,15 @@ def scene(i, t, A):
             reg = img[ys0:ys1, cx0:cx0 + spr.shape[1]]
             reg[:] = reg * (1 - a_) + part[..., :3] * a_
     z0, z1, x0f, x1f, y0f, y1f = CAM[i]
+    if SEPARATE and i == 11:
+        LS = logo_split()
+        if t >= LS:
+            img = np.ascontiguousarray(img[:, ::-1])
+            z0, z1, x0f, x1f, y0f, y1f = 1.10, 1.03, .5, .5, .56, .5
+            s0 = LS
+        else:
+            z0, z1, x0f, x1f, y0f, y1f = 1.0, 1.06, .5, .5, .5, .52
+            e0 = LS
     if i in CLIPS:
         z0, z1 = 1.0, 1.04
     p = ease_in_out(prog(t, s0, e0 - s0))
@@ -581,6 +595,23 @@ def texts(i, t, f, A):
         if p > 0:
             put_shine(f, TX["hw1"], cx - TX["hw1"].adv / 2, 1340 + 10 * (1 - ease_out(p)), a * ease_out(p), prog(t, T["hnyw"] + 0.6, 1.2))
         sharp_in(f, TX["hw2"], cx - TX["hw2"].adv / 2, 1490, prog(t, T["hnyw"] + 0.5, 0.6), a, scale_from=1.15, blur=14)
+    elif i == 11 and SEPARATE:
+        LS = logo_split()
+        for (t0, t1, lg, glow, name) in ((s0 + 0.3, LS - 0.05, A["lamt"], None, "carla"), (LS + 0.15, e0 - 0.05, A["lpe"], A["lpe_g"], "ros")):
+            a = fade(t, t0, t1, 0.4, 0.4)
+            if a <= 0.003:
+                continue
+            letters(f, TX["to"], cx - TX["to"].adv / 2, 360, t0 + 0.05, t, a, step=0.03)
+            line(f, cx, 390, 340 * ease_in_out(prog(t, t0 + 0.4, 0.7)), GL, a * 0.85, thick=2)
+            pa = ease_out(prog(t, t0 + 0.5, 0.8))
+            yl = 470
+            if glow is not None:
+                put(f, glow, cx - glow.width / 2, yl + lg.height / 2 - glow.height / 2, a * pa * 0.95)
+            put(f, lg, cx - lg.width / 2, yl + 12 * (1 - pa), a * pa)
+            nm = TX[name]
+            sharp_in(f, nm, cx - nm.adv / 2, yl + lg.height + 95, prog(t, t0 + 1.1, 0.6), a, blur=10)
+            if t > t0 + 1.7:
+                put_shine(f, nm, cx - nm.adv / 2, yl + lg.height + 95, a, prog(t, t0 + 1.7, 1.2))
     elif i == 11:
         a = fade(t, T["hnyto"] - 0.2, e0 - 0.3, 0.4, 0.4)
         letters(f, TX["to"], cx - TX["to"].adv / 2, 330, T["hnyto"] - 0.1, t, a, step=0.03)
@@ -644,6 +675,12 @@ def frame_at(t, A):
             g = np.linspace(1, 0.2, W, dtype=np.float32)[None, :] if kind == "leak" else np.ones((1, W), np.float32)
             lay.putalpha(Image.fromarray((np.repeat(g, H, 0) * 105 * kk).astype(np.uint8)))
             f.alpha_composite(lay)
+    if SEPARATE:
+        LS = logo_split()
+        if abs(t - LS) < 0.4:
+            r = 18 * (1 - abs(t - LS) / 0.4)
+            f = f.filter(ImageFilter.GaussianBlur(r))
+            f.alpha_composite(Image.new("RGBA", (W, H), (255, 228, 180, int(35 * (1 - abs(t - LS) / 0.4)))))
     bi = 1 - ease_out(prog(t, 0.0, 1.0))
     bo = ease_in_out(prog(t, DUR - 1.4, 1.4))
     b = max(bi, bo)
