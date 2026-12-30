@@ -73,7 +73,12 @@ T = {"goodbye": vt(0.0), "hello": at("hello"), "dear": at("dear"), "hny1": at("h
 # scene order / photo files / cut times (start, end) with 0.5 s overlaps
 ORDER = ["02", "01", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "01"]
 CUT = [0.0, T["dear"] - 0.35, T["s1"] - 0.3, T["s2"] - 0.3, T["s3"] - 0.3, T["s4"] - 0.3, T["s5"] - 0.3, T["s6"] - 0.3,
-       T["remember"] - 0.3, T["every"] - 0.35, T["hnyw"] - 0.4, T["hnyto"] - 0.35, T["newyear"] - 0.35, DUR]
+       T["remember"] - 0.3, T["every"] - 0.35, T["wish"] + 2.0, T["hnyto"] - 0.35, T["newyear"] - 0.35, DUR]
+CLIPDIR = os.path.join(PH, "clips")
+CLIPS = {0: "02-hourglass", 1: "01-fireworks", 4: "05-skating", 9: "10-book", 10: "11-window", 12: "01-fireworks"}
+CACHE = os.path.join("/tmp/claude-0/s/819048754333", "clipcache")
+CW, CH_, CFPS = 720, 1280, 24
+WIN_CUT = 53 / 24          # hard cut in the window clip: window shot -> face close-up
 SC = [(max(0.0, CUT[i] - 0.25), min(DUR, CUT[i + 1] + 0.25)) for i in range(len(ORDER))]
 CAM = [(1.00, 1.08, .52, .48, .40, .40), (1.10, 1.02, .55, .50, .40, .45), (1.00, 1.07, .56, .52, .40, .38),
        (1.06, 1.00, .55, .50, .35, .45), (1.00, 1.07, .50, .50, .50, .44), (1.07, 1.00, .45, .55, .45, .45),
@@ -135,9 +140,46 @@ FX = {  # per scene index: twinkle boxes, flicker boxes, snow boxes ('all' = ful
 }
 
 
+def clip_arr(name):
+    os.makedirs(CACHE, exist_ok=True)
+    raw = os.path.join(CACHE, name + ".rgb")
+    if not os.path.exists(raw):
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", os.path.join(CLIPDIR, name + ".mp4"), "-vf", f"scale={CW}:{CH_}",
+                        "-f", "rawvideo", "-pix_fmt", "rgb24", raw], check=True)
+    a = np.memmap(raw, np.uint8, "r")
+    return a.reshape(-1, CH_, CW, 3)
+
+
+def clip_frame(arr, st):
+    n = len(arr)
+    fpos = min(max(st * CFPS, 0), n - 1.001)
+    i0 = int(fpos)
+    w = fpos - i0
+    f = arr[i0].astype(np.float32) * (1 - w) + arr[i0 + 1].astype(np.float32) * w
+    return cv2.resize(f, (W, H), interpolation=cv2.INTER_CUBIC)
+
+
+def eye_track(arr):
+    """Vertical position of the eyes in the close-up part of the window clip (template match on the left eye)."""
+    g = [cv2.cvtColor(arr[q], cv2.COLOR_RGB2GRAY) for q in range(len(arr))]
+    ref = 96   # frame 4.0 s: left eye centre ~ (250, 555)
+    tpl = g[ref][505:605, 170:330]
+    ys = {}
+    for q in range(53, len(arr)):
+        r = cv2.matchTemplate(g[q][250:900], tpl, cv2.TM_CCOEFF_NORMED)
+        _, _, _, loc = cv2.minMaxLoc(r)
+        ys[q] = 250 + loc[1] + 50
+    qs = np.array(sorted(ys))
+    v = np.array([ys[q] for q in qs], np.float32)
+    v = np.convolve(np.pad(v, 4, mode="edge"), np.ones(9) / 9, mode="valid")   # smooth
+    return dict(zip(qs.tolist(), v.tolist()))
+
+
 def build():
     rng = np.random.default_rng(2027)
     A = {"sc": []}
+    A["clips"] = {n: clip_arr(n) for n in set(CLIPS.values())}
+    A["eyes"] = eye_track(A["clips"]["11-window"])
     phase = cv2.resize(rng.uniform(0, 6.283, (H // 14, W // 14)).astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC)
     A["phase"] = phase[..., None]
     A["phase2"] = cv2.resize(rng.uniform(0, 6.283, (H // 90, W // 90)).astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC)[..., None]
@@ -265,20 +307,76 @@ def splat(img, pts, col, core=1.0, halo=0.6, hs=4.0):
     return img + lay * np.array(col, np.float32)
 
 
+def clip_scene(i, t, A):
+    s0, e0 = SC[i]
+    arr = A["clips"][CLIPS[i]]
+    L = len(arr) / CFPS
+    if i == 10:
+        split = T["hnyw"] - 0.45
+        if split - 0.25 < t < split + 0.25:
+            u = (t - (split - 0.25)) / 0.5
+            a_ = clip_frame(arr, (min(t, split) - s0) / (split - s0) * (WIN_CUT - 0.06))
+            b_ = eye_band(A, arr, WIN_CUT + 0.04 + max(0.0, t - split) / (e0 - split) * (L - WIN_CUT - 0.1), t, split)
+            r = 14 * math.sin(math.pi * u)
+            if r > 0.5:
+                a_ = cv2.GaussianBlur(a_, (0, 0), r)
+                b_ = cv2.GaussianBlur(b_, (0, 0), r)
+            return a_ * (1 - u) + b_ * u
+        if t < split:   # window shot, gently slowed to fill the time before the close-up
+            st = (t - s0) / (split - s0) * (WIN_CUT - 0.06)
+            return clip_frame(arr, st)
+        st = WIN_CUT + 0.04 + (t - split) / (e0 - split) * (L - WIN_CUT - 0.1)
+        return eye_band(A, arr, st, t, split)
+    if i == 4:   # skating: real speed from 1.0 s
+        return clip_frame(arr, 1.0 + (t - s0))
+    return clip_frame(arr, (t - s0) / (e0 - s0) * (L - 0.05))
+
+
+def eye_band(A, arr, st, t, split):
+    """Close-up cropped to a cinematic band of the eyes only (brows to upper nose; mouth never in frame)."""
+    q = min(max(int(st * CFPS), 53), len(arr) - 1)
+    ey = A["eyes"].get(q, 555)
+    src = clip_frame(arr, st)   # 1080 x 1920
+    sk = W / CW
+    top = int((ey - 205) * sk)
+    bh = int(400 * sk)
+    top = min(max(top, 0), H - bh)
+    band = src[top:top + bh]
+    bg = cv2.GaussianBlur(cv2.resize(clip_frame(arr, WIN_CUT - 0.1), (W // 8, H // 8)), (0, 0), 6)
+    bg = cv2.resize(bg, (W, H), interpolation=cv2.INTER_LINEAR) * 0.45
+    y0 = 500
+    m = np.ones((bh, 1, 1), np.float32)
+    fe = 70
+    m[:fe, 0, 0] = np.linspace(0, 1, fe)
+    m[-fe:, 0, 0] = np.linspace(1, 0, fe)
+    bg[y0:y0 + bh] = bg[y0:y0 + bh] * (1 - m) + band * m
+    p = ease_out(prog(t, split, 0.6))
+    for yy in (y0 + 30, y0 + bh - 32):
+        L_ = int(620 * p)
+        if L_ > 2:
+            bg[yy:yy + 2, (W - L_) // 2:(W + L_) // 2] = bg[yy:yy + 2, (W - L_) // 2:(W + L_) // 2] * 0.3 + np.array(GL, np.float32) * 0.7
+    return bg
+
+
 def scene(i, t, A):
     S = A["sc"][i]
     fx = S["fx"]
     k = S["k"]
     s0, e0 = SC[i]
     lt = t - s0
-    img = S["img"].copy()
+    if i in CLIPS:
+        img = clip_scene(i, t, A)
+        fx = {}
+        S = {"tw": None, "fl": None, "bloom": None, "k": S["k"]}
+    else:
+        img = S["img"].copy()
     if S["tw"] is not None:
         tw = 0.5 + 0.5 * np.sin(t * 3.2 + A["phase"])
         img += S["tw"] * (tw * 80 - 22) * np.array([1.0, 0.86, 0.62], np.float32)
     if S["fl"] is not None:
         fl = 1 + 0.10 * math.sin(t * 12.9 + i) * math.sin(t * 7.1) + 0.05 * math.sin(t * 22.1)
         img += S["fl"] * img * (fl - 1) * 1.6
-    if S["bloom"] is not None:
+    if S.get("bloom") is not None:
         img += S["bloom"] * 0.5 * (0.8 + 0.2 * math.sin(t * 1.3 + i))
     if "water" in fx:
         yy = np.arange(H, dtype=np.float32)[:, None]
@@ -312,7 +410,7 @@ def scene(i, t, A):
             u = (lt * 0.9 + ph) % 1.0
             pts.append((x0 + jx * 0.6, ya + (yb - ya) * u, 1.4, 0.55 + 0.45 * math.sin(lt * 20 + ph * 30)))
         img = splat(img, pts, (255, 222, 150), core=0.9, halo=0.25)
-    if "flakes" in S:
+    if "flakes" in S and i not in CLIPS:
         fk = S["flakes"]
         can = np.zeros((H // 2, W // 2), np.float32)
         ys = (fk["y"] + fk["v"] * t) % H
@@ -364,6 +462,8 @@ def scene(i, t, A):
             reg = img[ys0:ys1, cx0:cx0 + spr.shape[1]]
             reg[:] = reg * (1 - a_) + part[..., :3] * a_
     z0, z1, x0f, x1f, y0f, y1f = CAM[i]
+    if i in CLIPS:
+        z0, z1 = 1.0, 1.04
     p = ease_in_out(prog(t, s0, e0 - s0))
     z = z0 + (z1 - z0) * p
     cw, ch = W / z, H / z
@@ -474,7 +574,9 @@ def texts(i, t, f, A):
             two(f, A, a, a, "wi1", "wi2", t, T["wish"] - 0.3, 1330, 1470, style=1)
     elif i == 10:
         a = fade(t, T["hnyw"] - 0.2, e0 - 0.3, 0.4, 0.35)
-        soft(f, 1180, 1580, 0.55, a)
+        if a <= 0.003:
+            return
+        soft(f, 1180, 1580, 0.45, a)
         p = prog(t, T["hnyw"] - 0.1, 0.9)
         if p > 0:
             put_shine(f, TX["hw1"], cx - TX["hw1"].adv / 2, 1340 + 10 * (1 - ease_out(p)), a * ease_out(p), prog(t, T["hnyw"] + 0.6, 1.2))
@@ -686,8 +788,11 @@ def synth_audio(path, sr=48000):
     ker = np.ones(int(0.25 * sr)) / int(0.25 * sr)
     act = np.convolve(act, ker, mode="same")
     duck = 1 - 0.62 * np.clip(act, 0, 1)
+    if os.environ.get("NOVOICE"):
+        voice *= 0
+        duck = np.ones(n)
     mus = mus / (np.max(np.abs(mus)) + 1e-9) * 0.55 * duck * (0.0 if os.environ.get("NOMUSIC") else 1.0)
-    voice = voice / (np.max(np.abs(voice)) + 1e-9) * 0.85
+    voice = voice / (np.max(np.abs(voice)) + 1e-9) * 0.85 if voice.any() else voice
     mix = mus + voice
     st = np.stack([mus * 0.9 + np.roll(mus, int(0.012 * sr)) * 0.1 + voice, np.roll(mus, int(0.01 * sr)) + voice], 1)
     st *= (np.clip((DUR - t) / 1.8, 0, 1) * np.clip(t / 0.2, 0, 1))[:, None]
@@ -702,14 +807,15 @@ def synth_audio(path, sr=48000):
 
 def main(mode):
     os.makedirs(os.path.join(OUT_DIR, "qc"), exist_ok=True)
-    if mode == "nomusic":
-        os.environ["NOMUSIC"] = "1"
-        wav = os.path.join(OUT_DIR, f".{NAME}-vo.wav")
+    if mode in ("nomusic", "musiconly"):
+        os.environ["NOMUSIC" if mode == "nomusic" else "NOVOICE"] = "1"
+        suffix = "voice-only" if mode == "nomusic" else "music-only"
+        wav = os.path.join(OUT_DIR, f".{NAME}-{suffix}.wav")
         synth_audio(wav)
         src = os.path.join(OUT_DIR, f"{NAME}.mp4")
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-i", wav, "-map", "0:v", "-map", "1:a", "-c:v", "copy",
                         "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-shortest",
-                        "-movflags", "+faststart", os.path.join(OUT_DIR, f"{NAME}-voice-only.mp4")], check=True)
+                        "-movflags", "+faststart", os.path.join(OUT_DIR, f"{NAME}-{suffix}.mp4")], check=True)
         os.remove(wav)
         return
     if mode == "stills":
