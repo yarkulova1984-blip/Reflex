@@ -99,6 +99,7 @@ Running record of produced content (CLAUDE.md §39.16). Add one row per piece; u
 | Jan 2027 | AMT Jan 4 & 8 "Frost & Warmth" | B major: Bmaj7 · G#m7 · Emaj9 · F#sus4 | **80 BPM** | flute-like lead, warm Rhodes chords | wooden clave pattern · winter wind · ice-crystal tinkles · string swell + bell on each time reveal |
 | Jan 2027 | PE Sat Jan 2 "Little Italy" | F major: F · Dm · B-flat · C7 | **104 BPM oom-pah** | mandolin-like tremolo lead, accordion-like reed chords | tambourine · distant fireworks pops · strummed chord on each reveal |
 | Jan 2027 | PE Jan 5–7 "Thaw" | G minor, 3/4: Gm · F · E-flat · D | **108 BPM waltz-like ostinato** | original arrangement of the public-domain carol "Shchedryk" (Leontovych, 1916): bandura-like plucked ostinato, choir pad, pizzicato bass | low bells on each reveal · frost shimmer pings |
+| Jan 2027 | Personal New Year post "New ideas, new wins" | C-sharp minor → E: C#m9 · A · E · B | **124 BPM** | marimba 8th-note arpeggios, celesta | finger snaps + shaker · champagne fizz · cork pop · glass clinks on reveals |
 
 _Note: everything up to Oct 10 was a rubato ambient pad. From Oct 16 every piece needs a different tempo, lead instrument, rhythm and texture. Used so far: rubato pads; 84 BPM electric piano + marimba; 72 BPM felt-piano waltz + strings + rain; 96 BPM kalimba + handpan + snaps; 104 BPM nylon guitar + brushes + vinyl. Next ideas: celesta music box (3/4), lo-fi Rhodes + soft hip-hop beat, harp + cello drone, marimba + bossa shaker, glass-bowl ambient with heartbeat pulse._
 
