@@ -1,4 +1,5 @@
-"""Personal New Year post "New ideas, new wins" (Zarina, RCRT): owner's table clip + 3 photos with her dog.
+"""v2 (owner: "distorted, floating"): AI table clip, bubbles and bokeh removed; real photos only, gentle camera.
+Personal New Year post "New ideas, new wins" (Zarina, RCRT): owner's table clip + 3 photos with her dog.
 Text: A new year begins · new ideas · new wins · Happy 2027! · Zarina, RCRT. Text kept off faces (lower band).
 Type: DM Serif Display + Tenor Sans + Allison. Living layers: rising champagne bubbles, gold bokeh, slow camera.
 Music (new, §46): C-sharp minor -> E major, 124 BPM, marimba + celesta, finger snaps + shaker,
@@ -25,9 +26,11 @@ IV, INK, GL = (255, 250, 242), (14, 12, 10), (230, 196, 128)
 base.GOLDS["fizz"] = ((255, 242, 210), (236, 198, 124), (164, 116, 46))
 CACHE = "/tmp/claude-0/s/819048754333/nyclip"
 # scenes: (start, end, kind, source, src_t0)
-SC = [(0.0, 5.6, "clip", None, 0.2), (5.2, 11.0, "photo", "kiss1.jpg", 0), (10.6, 16.4, "photo", "kiss2.jpg", 0),
-      (16.0, 21.2, "clip", None, 8.5), (20.8, DUR, "photo", "smile.jpg", 0)]
-CAM = {1: (1.0, 1.07, .55, .5, .30, .32), 2: (1.07, 1.0, .5, .5, .3, .3), 4: (1.0, 1.06, .5, .5, .3, .25)}
+# v2: only the owner's real photos (the AI-animated table clip warped the glasses -> removed); detail shots are crops
+SC = [(0.0, 5.4, "photo", "smile.jpg", 0), (5.1, 10.8, "photo", "kiss1.jpg", 0), (10.5, 16.2, "photo", "kiss2.jpg", 0),
+      (15.9, 21.0, "photo", "kiss1.jpg", 0), (20.7, DUR, "photo", "smile.jpg", 0)]
+CAM = {0: (1.75, 1.80, .74, .74, .53, .53), 1: (1.0, 1.03, .5, .5, .5, .5), 2: (1.03, 1.0, .5, .5, .5, .5),
+       3: (1.70, 1.75, .27, .27, .57, .57), 4: (1.0, 1.03, .5, .5, .5, .5)}
 
 
 def dms(z):
@@ -62,7 +65,7 @@ def cache_clip():
 
 def build():
     rng = np.random.default_rng(2027)
-    A = {"clip": cache_clip(), "ph": {}}
+    A = {"ph": {}}
     for s in ("kiss1.jpg", "kiss2.jpg", "smile.jpg"):
         A["ph"][s] = np.asarray(Image.open(os.path.join(D, s)).convert("RGB").resize((W, H), Image.LANCZOS), np.float32)
     A["grain"] = [rng.normal(0, 1.5, (H, W, 1)).astype(np.float32) for _ in range(3)]
@@ -93,7 +96,7 @@ def cam(img, t, s, e, z0, z1, cx0, cx1, cy0, cy1):
     cw, ch = W / z, H / z
     ox = min(max((cx0 + (cx1 - cx0) * p) * W - cw / 2, 0), W - cw)
     oy = min(max((cy0 + (cy1 - cy0) * p) * H - ch / 2, 0), H - ch)
-    return cv2.warpAffine(img, np.float32([[z, 0, -ox * z], [0, z, -oy * z]]), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+    return cv2.warpAffine(img, np.float32([[z, 0, -ox * z], [0, z, -oy * z]]), (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
 
 
 def clip_frame(A, t, s, t0):
@@ -139,7 +142,6 @@ def base_img(i, t, A):
         img = clip_frame(A, t, s, t0)
     else:
         img = cam(A["ph"][src], t, s, e, *CAM[i])
-    img = living(img, A, t + i * 3)
     return Image.fromarray(np.clip(img + A["grain"][int(t * 15) % 3], 0, 255).astype(np.uint8)).convert("RGBA")
 
 
@@ -160,7 +162,7 @@ def text(i, f, t, A):
     if a <= 0.003:
         return
     if i == 0:
-        band(f, 1080, 1620, a, 0.35)
+        band(f, 1080, 1620, a, 0.55)
         sharp_in(f, X["h1"], cx(X["h1"]), 1370, prog(t, 0.6, 0.9), a, scale_from=1.25, blur=20)
         if t > 1.5:
             put_shine(f, X["h1"], cx(X["h1"]), 1370, a, prog(t, 1.5, 1.3))
@@ -173,7 +175,7 @@ def text(i, f, t, A):
          sharp_in(f, X[k2], cx(X[k2]), 1510, prog(t, s + 0.9, 0.7), a, scale_from=1.2, blur=16))
         line(f, W / 2, 1550, 300 * ease_in_out(prog(t, s + 1.5, 0.7)), GL, a * 0.8)
     elif i == 3:
-        band(f, 1100, 1620, a, 0.35)
+        band(f, 1100, 1620, a, 0.55)
         p = prog(t, s + 0.4, 0.9)
         if p > 0:
             put_shine(f, X["hp"], cx(X["hp"]) - 20, 1290, a * ease_out(p), prog(t, s + 0.8, 1.2))
@@ -181,7 +183,7 @@ def text(i, f, t, A):
         if t > s + 1.8:
             put_shine(f, X["hy"], cx(X["hy"]), 1500, a, prog(t, s + 1.8, 1.3))
     else:
-        band(f, 1120, 1640, a, 0.55)
+        band(f, 1120, 1640, a, 0.65)
         p = prog(t, s + 0.5, 0.9)
         if p > 0:
             put_shine(f, X["e1"], cx(X["e1"]), 1290, a * ease_out(p), prog(t, s + 1.0, 1.3))
@@ -204,10 +206,10 @@ def frame_at(t, A):
         i, j = act[:2]
         s, e = SC[j][0], SC[i][1]
         p = ease_in_out(prog(t, s, e - s))
-        a = scene(i, t, A).filter(ImageFilter.GaussianBlur(12 * p))
-        b = scene(j, t, A).filter(ImageFilter.GaussianBlur(12 * (1 - p)))
+        a = scene(i, t, A).filter(ImageFilter.GaussianBlur(3 * p))
+        b = scene(j, t, A).filter(ImageFilter.GaussianBlur(3 * (1 - p)))
         f = Image.blend(a, b, p)
-        f.alpha_composite(Image.new("RGBA", (W, H), (255, 226, 170, int(80 * math.sin(math.pi * p)))))
+        f.alpha_composite(Image.new("RGBA", (W, H), (255, 226, 170, int(40 * math.sin(math.pi * p)))))
     bi = 1 - ease_out(prog(t, 0, 1.0))
     bo = ease_in_out(prog(t, DUR - 1.5, 1.5))
     b = max(bi, bo)
@@ -326,7 +328,6 @@ def main(mode):
     proc = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                              "-i", wav, "-af", "loudnorm=I=-14:TP=-1.5:LRA=9", "-ar", "48000", "-c:v", "libx264", "-preset", "slow", "-crf", "20",
                              "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", tmp], stdin=subprocess.PIPE)
-    cache_clip()
     with Pool(4, initializer=_init) as pool:
         for buf in pool.imap(_render, range(int(DUR * FPS)), chunksize=4):
             proc.stdin.write(buf)
